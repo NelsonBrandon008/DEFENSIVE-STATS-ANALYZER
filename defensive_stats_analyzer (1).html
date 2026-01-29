@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBU Defensive Stats Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --cbu-navy: #2C3E50;
+            --cbu-gold: #C9A961;
+            --cbu-white: #F8F9FA;
+            --cbu-light-navy: #34495E;
+            --success-green: #06D6A0;
+            --danger-red: #EF476F;
+            --warning-yellow: #FFB627;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, var(--cbu-navy) 0%, var(--cbu-light-navy) 100%);
+            color: var(--cbu-white);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .cbu-logo {
+            max-width: 150px;
+            height: auto;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+        h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            color: var(--cbu-gold);
+            margin-bottom: 10px;
+            letter-spacing: 0.05em;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(201, 169, 97, 0.3);
+            border-radius: 10px;
+            color: var(--cbu-white);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 0.05em;
+        }
+
+        .tab:hover {
+            border-color: var(--cbu-gold);
+            background: rgba(201, 169, 97, 0.1);
+        }
+
+        .tab.active {
+            background: var(--cbu-gold);
+            border-color: var(--cbu-gold);
+            color: var(--cbu-navy);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            color: var(--cbu-gold);
+            margin-bottom: 20px;
+            letter-spacing: 0.05em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-input {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stat-input label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--cbu-gold);
+        }
+
+        .stat-input input {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            color: var(--cbu-white);
+            font-size: 1rem;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .stat-input input:focus {
+            outline: none;
+            border-color: var(--cbu-gold);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .helper-text {
+            font-size: 0.75rem;
+            opacity: 0.6;
+            font-style: italic;
+            margin-top: -4px;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--cbu-gold) 0%, #D4B76A 100%);
+            border: none;
+            border-radius: 10px;
+            color: var(--cbu-navy);
+            font-size: 1.2rem;
+            font-weight: 700;
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(201, 169, 97, 0.5);
+        }
+
+        .results {
+            margin-top: 30px;
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--cbu-gold);
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--cbu-gold);
+        }
+
+        .comparison {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .badge.excellent {
+            background: var(--success-green);
+            color: white;
+        }
+
+        .badge.good {
+            background: var(--warning-yellow);
+            color: var(--cbu-navy);
+        }
+
+        .badge.needs-work {
+            background: var(--danger-red);
+            color: white;
+        }
+
+        .overall-score {
+            background: linear-gradient(135deg, rgba(201, 169, 97, 0.2) 0%, rgba(201, 169, 97, 0.05) 100%);
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .overall-score .score {
+            font-size: 4rem;
+            font-family: 'Bebas Neue', sans-serif;
+            color: var(--cbu-gold);
+        }
+
+        .info-text {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        .ppp-result {
+            background: linear-gradient(135deg, var(--cbu-gold) 0%, #D4B76A 100%);
+            color: var(--cbu-navy);
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .ppp-result .value {
+            font-size: 3.5rem;
+            font-family: 'Bebas Neue', sans-serif;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <img src="data:image/png;base64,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" alt="CBU Nike Logo" class="cbu-logo">
+            <h1>CBU DEFENSIVE STATS ANALYZER</h1>
+            <p class="subtitle">Win Percentage Correlations & PPP Calculator</p>
+        </header>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('defensive')">Defensive Stats</div>
+            <div class="tab" onclick="switchTab('ppp')">PPP Calculator</div>
+        </div>
+
+        <!-- Defensive Stats Tab -->
+        <div id="defensive-tab" class="tab-content active">
+            <div class="card">
+                <h2 class="card-title">Enter Your Defensive Statistics</h2>
+                <div style="background: rgba(201, 169, 97, 0.1); padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--cbu-gold);">
+                    <strong>Key Definitions:</strong><br>
+                    <strong>Kill:</strong> 3 consecutive defensive stops<br>
+                    <strong>Missed Kill:</strong> 2 stops followed by opponent scoring on 3rd possession<br>
+                    <em style="opacity: 0.8; font-size: 0.85rem;">Kills show sustained defensive excellence and have high correlation with winning</em>
+                </div>
+                <p class="info-text">Compare your defensive performance against D1 averages and see win percentage correlations</p>
+                
+                <div class="stats-grid">
+                    <div class="stat-input">
+                        <label>FG% Allowed</label>
+                        <input type="number" id="fg_pct" step="0.1" placeholder="e.g., 42.5">
+                    </div>
+                    <div class="stat-input">
+                        <label>3FG% Allowed</label>
+                        <input type="number" id="three_fg_pct" step="0.1" placeholder="e.g., 32.0">
+                    </div>
+                    <div class="stat-input">
+                        <label>3FGM Allowed</label>
+                        <input type="number" id="three_fgm" step="0.1" placeholder="e.g., 7.5">
+                    </div>
+                    <div class="stat-input">
+                        <label>Turnovers Forced</label>
+                        <input type="number" id="turnovers" step="0.1" placeholder="e.g., 14.2">
+                    </div>
+                    <div class="stat-input">
+                        <label>FTA Allowed</label>
+                        <input type="number" id="fta" step="0.1" placeholder="e.g., 16.5">
+                    </div>
+                    <div class="stat-input">
+                        <label>Deflections</label>
+                        <input type="number" id="deflections" step="0.1" placeholder="e.g., 38.0">
+                    </div>
+                    <div class="stat-input">
+                        <label>Contested Shots %</label>
+                        <input type="number" id="contested" step="0.1" placeholder="e.g., 82.0">
+                    </div>
+                    <div class="stat-input">
+                        <label>Kills (Stops)</label>
+                        <input type="number" id="kills" step="0.1" placeholder="e.g., 8.5">
+                        <span class="helper-text">3 defensive stops in a row</span>
+                    </div>
+                    <div class="stat-input">
+                        <label>Missed Kills</label>
+                        <input type="number" id="missed_kills" step="0.1" placeholder="e.g., 0.5">
+                        <span class="helper-text">2 stops, then they score on 3rd</span>
+                    </div>
+                    <div class="stat-input">
+                        <label>Opponent PPP</label>
+                        <input type="number" id="opp_ppp" step="0.01" placeholder="e.g., 0.95">
+                    </div>
+                    <div class="stat-input">
+                        <label>Paint Points Allowed</label>
+                        <input type="number" id="paint" step="0.1" placeholder="e.g., 28.0">
+                    </div>
+                </div>
+
+                <button class="calculate-btn" onclick="calculateDefensive()">Analyze Defense</button>
+
+                <div id="defensive-results" class="results" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- PPP Calculator Tab -->
+        <div id="ppp-tab" class="tab-content">
+            <div class="card">
+                <h2 class="card-title">Points Per Possession Calculator</h2>
+                <p class="info-text">Formula: Total Points Ã· (FGA - ORB + TO + 0.44 Ã— FTA)</p>
+                
+                <div class="stats-grid">
+                    <div class="stat-input">
+                        <label>Total Points</label>
+                        <input type="number" id="ppp_points" step="1" placeholder="e.g., 75">
+                    </div>
+                    <div class="stat-input">
+                        <label>Field Goal Attempts</label>
+                        <input type="number" id="ppp_fga" step="1" placeholder="e.g., 60">
+                    </div>
+                    <div class="stat-input">
+                        <label>Offensive Rebounds</label>
+                        <input type="number" id="ppp_orb" step="1" placeholder="e.g., 8">
+                    </div>
+                    <div class="stat-input">
+                        <label>Turnovers</label>
+                        <input type="number" id="ppp_to" step="1" placeholder="e.g., 12">
+                    </div>
+                    <div class="stat-input">
+                        <label>Free Throw Attempts</label>
+                        <input type="number" id="ppp_fta" step="1" placeholder="e.g., 18">
+                    </div>
+                </div>
+
+                <button class="calculate-btn" onclick="calculatePPP()">Calculate PPP</button>
+
+                <div id="ppp-results" style="display:none;">
+                    <div class="ppp-result">
+                        <div class="result-label">Points Per Possession</div>
+                        <div class="value" id="ppp-value">0.00</div>
+                        <div class="result-label" style="margin-top: 15px;">Total Possessions: <span id="ppp-poss">0</span></div>
+                    </div>
+                    <div class="overall-score">
+                        <div class="result-label">PPP Rating</div>
+                        <div id="ppp-rating" style="font-size: 1.5rem; margin-top: 10px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // D1 Averages and Win Correlation Data
+        const d1Averages = {
+            fg_pct: 43.5,
+            three_fg_pct: 34.0,
+            three_fgm: 7.8,
+            turnovers: 13.5,
+            fta: 17.0,
+            deflections: 35.0,
+            contested: 78.0,
+            kills: 7.0,
+            missed_kills: 1.0,
+            opp_ppp: 1.00,
+            paint: 30.0
+        };
+
+        // Win percentage impact weights (higher = more important)
+        // Kills = 3 stops in a row (excellent sustained defense)
+        // Missed Kills = 2 stops then they score (good effort but breakdown)
+        const winCorrelations = {
+            fg_pct: -0.42,        // Lower is better (negative correlation)
+            three_fg_pct: -0.35,
+            three_fgm: -0.28,
+            turnovers: 0.38,      // Higher is better (positive correlation)
+            fta: -0.22,
+            deflections: 0.32,
+            contested: 0.40,
+            kills: 0.55,          // VERY important - 3 stops in a row shows sustained excellence
+            missed_kills: -0.38,  // More negative - shows late possession breakdown
+            opp_ppp: -0.50,       // Most important overall
+            paint: -0.35
+        };
+
+        function switchTab(tab) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(tab + '-tab').classList.add('active');
+        }
+
+        function calculateDefensive() {
+            const stats = {
+                fg_pct: parseFloat(document.getElementById('fg_pct').value) || 0,
+                three_fg_pct: parseFloat(document.getElementById('three_fg_pct').value) || 0,
+                three_fgm: parseFloat(document.getElementById('three_fgm').value) || 0,
+                turnovers: parseFloat(document.getElementById('turnovers').value) || 0,
+                fta: parseFloat(document.getElementById('fta').value) || 0,
+                deflections: parseFloat(document.getElementById('deflections').value) || 0,
+                contested: parseFloat(document.getElementById('contested').value) || 0,
+                kills: parseFloat(document.getElementById('kills').value) || 0,
+                missed_kills: parseFloat(document.getElementById('missed_kills').value) || 0,
+                opp_ppp: parseFloat(document.getElementById('opp_ppp').value) || 0,
+                paint: parseFloat(document.getElementById('paint').value) || 0
+            };
+
+            let resultsHTML = '<h3 class="card-title">Defensive Analysis Results</h3>';
+            
+            let totalWinImpact = 0;
+            let statCount = 0;
+
+            // Analyze each stat
+            for (const [key, value] of Object.entries(stats)) {
+                if (value === 0) continue;
+                
+                const avg = d1Averages[key];
+                const correlation = winCorrelations[key];
+                const diff = value - avg;
+                const pctDiff = ((diff / avg) * 100).toFixed(1);
+                
+                // Calculate win percentage impact
+                // For negative correlations (lower is better), invert the difference
+                let winImpact;
+                if (correlation < 0) {
+                    winImpact = -diff * Math.abs(correlation) * 2;
+                } else {
+                    winImpact = diff * correlation * 2;
+                }
+                
+                totalWinImpact += winImpact;
+                statCount++;
+                
+                // Determine rating
+                let rating, badgeClass;
+                if (Math.abs(winImpact) > 1) {
+                    if (winImpact > 0) {
+                        rating = 'Excellent';
+                        badgeClass = 'excellent';
+                    } else {
+                        rating = 'Needs Work';
+                        badgeClass = 'needs-work';
+                    }
+                } else {
+                    rating = 'Good';
+                    badgeClass = 'good';
+                }
+                
+                const statName = key.replace(/_/g, ' ').toUpperCase();
+                
+                resultsHTML += `
+                    <div class="result-item">
+                        <div class="result-label">${statName}</div>
+                        <div class="result-value">${value.toFixed(1)}</div>
+                        <div class="comparison">
+                            <span>D1 Avg: ${avg.toFixed(1)}</span>
+                            <span>|</span>
+                            <span>${pctDiff > 0 ? '+' : ''}${pctDiff}%</span>
+                            <span class="badge ${badgeClass}">${rating}</span>
+                        </div>
+                        <div class="info-text">Win % Impact: ${winImpact > 0 ? '+' : ''}${winImpact.toFixed(1)}%</div>
+                    </div>
+                `;
+            }
+
+            // Calculate overall defensive score (0-100)
+            const baseWinPct = 50; // Start at 50%
+            const overallWinPct = Math.max(0, Math.min(100, baseWinPct + totalWinImpact));
+            
+            // Calculate Kill Efficiency if both stats are present
+            let killEfficiencyHTML = '';
+            if (stats.kills > 0 && stats.missed_kills >= 0) {
+                const totalKillAttempts = stats.kills + stats.missed_kills;
+                const killEfficiency = totalKillAttempts > 0 ? (stats.kills / totalKillAttempts) * 100 : 0;
+                
+                let efficiencyRating, efficiencyColor;
+                if (killEfficiency >= 90) {
+                    efficiencyRating = 'Elite';
+                    efficiencyColor = 'var(--success-green)';
+                } else if (killEfficiency >= 80) {
+                    efficiencyRating = 'Excellent';
+                    efficiencyColor = 'var(--success-green)';
+                } else if (killEfficiency >= 70) {
+                    efficiencyRating = 'Good';
+                    efficiencyColor = 'var(--warning-yellow)';
+                } else {
+                    efficiencyRating = 'Needs Work';
+                    efficiencyColor = 'var(--danger-red)';
+                }
+                
+                killEfficiencyHTML = `
+                    <div class="overall-score" style="margin-bottom: 20px;">
+                        <div class="result-label">Kill Efficiency (3-Stop Success Rate)</div>
+                        <div class="score" style="color: ${efficiencyColor}">${killEfficiency.toFixed(1)}%</div>
+                        <div class="result-label" style="font-size: 1.2rem; margin-top: 10px; opacity: 1;">${efficiencyRating}</div>
+                        <div class="info-text" style="margin-top: 10px;">
+                            ${stats.kills.toFixed(1)} kills out of ${totalKillAttempts.toFixed(1)} attempts<br>
+                            <em>Higher is better - shows ability to sustain defensive pressure for 3 straight possessions</em>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Overall rating
+            let overallRating, overallColor;
+            if (overallWinPct >= 60) {
+                overallRating = 'Elite Defense';
+                overallColor = 'var(--success-green)';
+            } else if (overallWinPct >= 50) {
+                overallRating = 'Above Average';
+                overallColor = 'var(--warning-yellow)';
+            } else {
+                overallRating = 'Below Average';
+                overallColor = 'var(--danger-red)';
+            }
+
+            resultsHTML += killEfficiencyHTML;
+
+            resultsHTML += `
+                <div class="overall-score">
+                    <div class="result-label">Projected Win Percentage</div>
+                    <div class="score" style="color: ${overallColor}">${overallWinPct.toFixed(1)}%</div>
+                    <div class="result-label" style="font-size: 1.2rem; margin-top: 10px; opacity: 1;">${overallRating}</div>
+                    <div class="info-text" style="margin-top: 15px;">
+                        Based on correlation analysis of ${statCount} defensive metrics vs D1 win percentages
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('defensive-results').innerHTML = resultsHTML;
+            document.getElementById('defensive-results').style.display = 'block';
+        }
+
+        function calculatePPP() {
+            const points = parseFloat(document.getElementById('ppp_points').value) || 0;
+            const fga = parseFloat(document.getElementById('ppp_fga').value) || 0;
+            const orb = parseFloat(document.getElementById('ppp_orb').value) || 0;
+            const to = parseFloat(document.getElementById('ppp_to').value) || 0;
+            const fta = parseFloat(document.getElementById('ppp_fta').value) || 0;
+
+            // PPP Formula: Points / (FGA - ORB + TO + 0.44 * FTA)
+            const possessions = fga - orb + to + (0.44 * fta);
+            const ppp = possessions > 0 ? points / possessions : 0;
+
+            document.getElementById('ppp-value').textContent = ppp.toFixed(3);
+            document.getElementById('ppp-value').style.color = '';  // Reset first
+            document.getElementById('ppp-poss').textContent = possessions.toFixed(1);
+
+            // Rating (DEFENSIVE - Lower is Better)
+            let rating, color;
+            if (ppp <= 0.90) {
+                rating = 'Elite Defense (Shutdown)';
+                color = 'var(--success-green)';
+            } else if (ppp <= 0.95) {
+                rating = 'Very Good Defense';
+                color = 'var(--success-green)';
+            } else if (ppp <= 1.00) {
+                rating = 'Good Defense (Above Average)';
+                color = 'var(--warning-yellow)';
+            } else if (ppp <= 1.07) {
+                rating = 'Average Defense';
+                color = 'var(--warning-yellow)';
+            } else if (ppp <= 1.14) {
+                rating = 'Below Average Defense';
+                color = 'var(--danger-red)';
+            } else {
+                rating = 'Poor Defense (Needs Work)';
+                color = 'var(--danger-red)';
+            }
+
+            document.getElementById('ppp-value').style.color = color;
+            document.getElementById('ppp-rating').innerHTML = `<span style="color: ${color}">${rating}</span>`;
+            document.getElementById('ppp-results').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
